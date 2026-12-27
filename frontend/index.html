@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4338ca" />
+  <meta name="description" content="Generate practice multiple-choice quizzes from PDF documents and YouTube videos with instant scoring and explanations." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DIVYAM" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <title>DIVYAM – MCQ Generator App</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div class="brand-text">
+          <div class="brand-name">DIVYAM</div>
+          <div class="brand-sub">MCQ Generator · PDF &amp; YouTube</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="create" type="button">Create Quiz</button>
+        <button class="nav-btn" data-tab="history" type="button">
+          History <span class="badge-count" id="historyCount">0</span>
+        </button>
+        <button class="nav-btn" data-tab="about" type="button">Pipeline</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="installAppBtn" class="btn btn-secondary btn-sm install-btn hidden" type="button" title="Install DIVYAM on your device">
+          Install App
+        </button>
+        <div class="engine-pill" id="engineStatus" title="Backend generation engine status">
+          <span class="dot"></span>
+          <span id="engineStatusText">Connecting…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Global Alert Banner -->
+    <div id="alertBanner" class="alert hidden" role="alert">
+      <span id="alertIcon" class="alert-icon">!</span>
+      <div id="alertMessage" class="alert-msg"></div>
+      <button id="alertClose" class="alert-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <section id="loadingCard" class="card loading-card hidden" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 class="loading-title">Generating Your Quiz…</h2>
+      <p class="loading-sub" id="loadingStage">Reading and extracting text from your study material</p>
+      <div class="stage-list">
+        <div class="stage-item" data-stage="1">1. Extract text from source</div>
+        <div class="stage-item" data-stage="2">2. Clean &amp; chunk text (800 words, 80 overlap)</div>
+        <div class="stage-item" data-stage="3">3. Generate MCQs with explanations</div>
+        <div class="stage-item" data-stage="4">4. Validate, deduplicate &amp; shuffle options</div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 1: HOME / CREATE QUIZ                                       -->
+    <!-- ================================================================== -->
+    <section id="screenCreate" class="screen">
+      <div class="hero">
+        <div class="hero-badge">B.Tech Mini Project · KNIT Sultanpur</div>
+        <h1>Turn your notes &amp; lectures into <span class="accent">practice MCQs</span></h1>
+        <p class="hero-sub">
+          Upload a text-based PDF or paste a YouTube lecture link. Divyam extracts, chunks, generates,
+          and validates four-option questions with instant scoring and explanations.
+        </p>
+      </div>
+
+      <div class="card generator-card">
+        <!-- Input Mode Switch -->
+        <div class="mode-switch" role="tablist" aria-label="Study material type">
+          <button class="mode-btn active" id="modePdfBtn" type="button" role="tab" aria-selected="true">
+            <span class="mode-ico" aria-hidden="true">📄</span> PDF Document
+          </button>
+          <button class="mode-btn" id="modeYtBtn" type="button" role="tab" aria-selected="false">
+            <span class="mode-ico" aria-hidden="true">▶️</span> YouTube Video
+          </button>
+        </div>
+
+        <!-- PDF Upload Panel -->
+        <div id="pdfPanel" class="input-panel">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload PDF file">
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden />
+            <div class="dropzone-icon" aria-hidden="true">⬆️</div>
+            <div id="dropzoneEmpty">
+              <div class="dropzone-title">Drop your PDF file here, or <span class="link-text">browse</span></div>
+              <div class="dropzone-hint">Accepts text-based .pdf files up to <span id="maxPdfLabel">15</span> MB · File deleted after extraction for privacy</div>
+            </div>
+            <div id="dropzoneSelected" class="file-chip hidden">
+              <span class="file-chip-icon">PDF</span>
+              <div class="file-chip-info">
+                <div class="file-chip-name" id="selectedFileName">document.pdf</div>
+                <div class="file-chip-size" id="selectedFileSize">0 KB</div>
+              </div>
+              <button type="button" id="clearFileBtn" class="icon-btn" title="Remove file" aria-label="Remove file">&times;</button>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <div class="sample-bar-text">
+              <strong>Presenting a demo?</strong> Try the built-in 2-page <em>Computer Networks</em> lecture notes PDF.
+            </div>
+            <div class="sample-actions">
+              <a href="/sample/computer_networks_notes.pdf" class="btn btn-ghost btn-sm" download>Download Sample</a>
+              <button type="button" id="runSampleBtn" class="btn btn-secondary btn-sm">⚡ 1-Click Sample Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube URL Panel -->
+        <div id="ytPanel" class="input-panel hidden">
+          <label for="ytUrlInput" class="field-label">YouTube Video Link</label>
+          <div class="url-input-wrap">
+            <input
+              type="url"
+              id="ytUrlInput"
+              class="text-input"
+              placeholder="https://www.youtube.com/watch?v=..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearUrlBtn" class="btn btn-ghost btn-sm hidden">Clear</button>
+          </div>
+          <p class="field-hint">
+            Works with <code>youtube.com/watch?v=…</code>, <code>youtu.be/…</code>, and <code>youtube.com/shorts/…</code>.
+            The video must have English captions/subtitles (CC) enabled.
+          </p>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Quiz Settings -->
+        <div class="settings-grid">
+          <div class="setting-group">
+            <label class="field-label" for="numQuestionsRange">
+              Number of Questions: <strong id="numQuestionsVal">8</strong>
+            </label>
+            <input type="range" id="numQuestionsRange" min="3" max="20" value="8" class="range-input" />
+            <div class="quick-pills" id="countPills">
+              <button type="button" class="pill" data-count="5">5</button>
+              <button type="button" class="pill active" data-count="8">8</button>
+              <button type="button" class="pill" data-count="10">10</button>
+              <button type="button" class="pill" data-count="15">15</button>
+              <button type="button" class="pill" data-count="20">20</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="field-label">Difficulty Level</label>
+            <div class="seg-group" id="difficultyGroup">
+              <button type="button" class="seg-btn" data-difficulty="easy">Easy</button>
+              <button type="button" class="seg-btn active" data-difficulty="medium">Medium</button>
+              <button type="button" class="seg-btn" data-difficulty="hard">Hard</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="field-label" for="engineSelect">Generation Engine</label>
+            <select id="engineSelect" class="select-input">
+              <option value="auto">Auto (LLM API if set, else Local NLP)</option>
+              <option value="local">Local NLP Engine (Offline / No Key)</option>
+              <option value="llm">LLM API (Requires server .env key)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="button" id="generateBtn" class="btn btn-primary btn-lg">
+            Generate MCQ Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Feature Highlights -->
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-ico">✂️</div>
+          <h3>Smart Chunking</h3>
+          <p>Cleans headers, page numbers, and caption cues, splitting text into 800-word chunks with 80-word overlap.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-ico">🛡️</div>
+          <h3>Strict Validation</h3>
+          <p>Filters malformed items, removes near-duplicates, and shuffles options to avoid answer bias.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-ico">🔒</div>
+          <h3>Server-Side Security</h3>
+          <p>API keys stay on the server, PDFs are deleted after extraction, and answers are checked on submit.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-ico">💾</div>
+          <h3>SQLite History</h3>
+          <p>Stores generated quizzes and past attempts locally so you can retake and track improvement.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 2: INTERACTIVE QUIZ                                         -->
+    <!-- ================================================================== -->
+    <section id="screenQuiz" class="screen hidden">
+      <div class="card quiz-header-card">
+        <div class="quiz-meta-top">
+          <div>
+            <div class="tag-row">
+              <span class="tag tag-source" id="quizSourceTag">PDF</span>
+              <span class="tag tag-diff" id="quizDiffTag">Medium</span>
+              <span class="tag tag-engine" id="quizEngineTag">local-nlp</span>
+            </div>
+            <h2 class="quiz-title" id="quizTitle">Quiz Title</h2>
+          </div>
+          <div class="quiz-header-right">
+            <div class="timer-box" title="Elapsed time">
+              <span class="timer-label">Time</span>
+              <span class="timer-val" id="quizTimer">00:00</span>
+            </div>
+            <button type="button" id="toggleViewBtn" class="btn btn-ghost btn-sm">Show All</button>
+            <button type="button" id="exitQuizBtn" class="btn btn-ghost btn-sm">Exit</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span id="progressLabel">Question 1 of 8</span>
+            <span id="answeredLabel">0 answered</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="q-dots" id="questionDots" aria-label="Question navigator"></div>
+      </div>
+
+      <div id="quizNotice" class="notice-bar hidden"></div>
+
+      <!-- Single question / All questions container -->
+      <div id="questionsContainer"></div>
+
+      <!-- Quiz Action Footer -->
+      <div class="card quiz-footer">
+        <div class="footer-left">
+          <button type="button" id="prevQBtn" class="btn btn-ghost">&larr; Previous</button>
+          <button type="button" id="nextQBtn" class="btn btn-secondary">Next &rarr;</button>
+        </div>
+        <div class="footer-hint">Shortcuts: keys <strong>1–4</strong> to pick option, <strong>&larr;/&rarr;</strong> to navigate</div>
+        <button type="button" id="submitQuizBtn" class="btn btn-primary">Submit Quiz</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 3: RESULTS & REVIEW                                         -->
+    <!-- ================================================================== -->
+    <section id="screenResult" class="screen hidden">
+      <div class="card result-hero-card">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="score-ring-bg" cx="60" cy="60" r="52" />
+            <circle class="score-ring-fg" id="scoreRingArc" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="score-ring-text">
+            <div class="score-pct" id="resultScorePct">0%</div>
+            <div class="score-sub" id="resultScoreFraction">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="result-summary">
+          <div class="tag-row">
+            <span class="tag tag-source" id="resSourceTag">PDF</span>
+            <span class="tag tag-diff" id="resDiffTag">Medium</span>
+            <span class="tag tag-engine" id="resEngineTag">local-nlp</span>
+          </div>
+          <h2 id="resultHeadline">Great Effort!</h2>
+          <p class="result-quiz-title" id="resultQuizTitle">Quiz Title</p>
+
+          <div class="kpi-row">
+            <div class="kpi kpi-green">
+              <div class="kpi-val" id="kpiCorrect">0</div>
+              <div class="kpi-lbl">Correct</div>
+            </div>
+            <div class="kpi kpi-red">
+              <div class="kpi-val" id="kpiIncorrect">0</div>
+              <div class="kpi-lbl">Incorrect</div>
+            </div>
+            <div class="kpi kpi-amber">
+              <div class="kpi-val" id="kpiSkipped">0</div>
+              <div class="kpi-lbl">Skipped</div>
+            </div>
+            <div class="kpi kpi-blue">
+              <div class="kpi-val" id="kpiTime">00:00</div>
+              <div class="kpi-lbl">Time</div>
+            </div>
+          </div>
+
+          <div class="result-actions no-print">
+            <button type="button" id="retakeQuizBtn" class="btn btn-primary">↻ Retake Quiz</button>
+            <button type="button" id="newQuizBtn" class="btn btn-secondary">+ New Quiz</button>
+            <button type="button" id="printResultBtn" class="btn btn-ghost">Print / Save PDF</button>
+            <button type="button" id="goHistoryBtn" class="btn btn-ghost">History</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipeline Metrics (Equations 1-4 from Report Section 5.3) -->
+      <div class="card metrics-card">
+        <div class="metrics-header">
+          <h3>Generation &amp; Validation Metrics</h3>
+          <span class="metrics-note">Report Section 5.3 Calculations</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-val" id="metricWords">0</div>
+            <div class="metric-lbl">Words (W)</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" id="metricChunks">0</div>
+            <div class="metric-lbl">Chunks ⌈W / 720⌉</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" id="metricRaw">0</div>
+            <div class="metric-lbl">Raw Generated</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" id="metricValid">0</div>
+            <div class="metric-lbl">Valid Unique</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" id="metricAcceptance">0%</div>
+            <div class="metric-lbl">Acceptance Rate</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-val" id="metricGenTime">0s</div>
+            <div class="metric-lbl">Gen Time (T)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question-wise Review -->
+      <div class="review-header">
+        <h3>Question-wise Review &amp; Explanations</h3>
+        <div class="filter-pills no-print" id="reviewFilterPills">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="correct">Correct</button>
+          <button type="button" class="pill" data-filter="incorrect">Incorrect</button>
+          <button type="button" class="pill" data-filter="skipped">Skipped</button>
+        </div>
+      </div>
+      <div id="reviewContainer"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: QUIZ HISTORY (FR7)                                          -->
+    <!-- ================================================================== -->
+    <section id="screenHistory" class="screen hidden">
+      <div class="section-head">
+        <div>
+          <h2>Saved Quizzes &amp; Attempts</h2>
+          <p class="section-sub">Stored persistently in SQLite (<code>sources</code>, <code>quizzes</code>, <code>questions</code>, <code>attempts</code>).</p>
+        </div>
+        <button type="button" id="refreshHistoryBtn" class="btn btn-ghost btn-sm">↻ Refresh</button>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: ABOUT / PIPELINE (REPORT ALIGNMENT)                         -->
+    <!-- ================================================================== -->
+    <section id="screenAbout" class="screen hidden">
+      <div class="card">
+        <h2>DIVYAM – System Architecture &amp; Pipeline</h2>
+        <p class="section-sub">
+          Mini Project Report implementation by <strong>Divyansh (Roll No. 25625)</strong> under the supervision of
+          <strong>Prof. Sandhya Soni</strong>, Kamla Nehru Institute of Technology, Sultanpur (AKTU 2026–2027).
+        </p>
+
+        <div class="pipeline-flow" aria-label="Application flowchart">
+          <div class="flow-node">1. Input Module<br><small>PDF / YouTube URL</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">2. Text Extractor<br><small>PyMuPDF / Transcript</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">3. Preprocessor<br><small>Clean + Chunk (800/80)</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">4. MCQ Generator<br><small>LLM API / Local NLP</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">5. Validator<br><small>Dedup + Shuffle</small></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">6. SQLite + Quiz<br><small>Score + Explanations</small></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>API Endpoints (Table 7)</h3>
+          <table class="simple-table">
+            <thead>
+              <tr><th>Method</th><th>Endpoint</th><th>Function</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="http-tag post">POST</span></td><td><code>/quiz/pdf</code></td><td>Create quiz from uploaded PDF</td></tr>
+              <tr><td><span class="http-tag post">POST</span></td><td><code>/quiz/youtube</code></td><td>Create quiz from YouTube link</td></tr>
+              <tr><td><span class="http-tag get">GET</span></td><td><code>/quiz/{id}</code></td><td>Fetch questions without answers</td></tr>
+              <tr><td><span class="http-tag post">POST</span></td><td><code>/quiz/{id}/submit</code></td><td>Grade answers &amp; return review</td></tr>
+              <tr><td><span class="http-tag get">GET</span></td><td><code>/quizzes</code></td><td>Saved history &amp; attempt stats</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top: 14px;">
+            <a href="/docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Interactive API Docs (/docs)</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>SQLite Database Schema (Table 6)</h3>
+          <table class="simple-table">
+            <thead>
+              <tr><th>Table</th><th>Key Fields</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>sources</code></td><td>id, type, title, word_count, chunk_count, created_at</td></tr>
+              <tr><td><code>quizzes</code></td><td>id, source_id, difficulty, acceptance_rate, created_at</td></tr>
+              <tr><td><code>questions</code></td><td>id, quiz_id, text, options (JSON), answer, explanation</td></tr>
+              <tr><td><code>attempts</code></td><td>id, quiz_id, score, correct_count, taken_at</td></tr>
+            </tbody>
+          </table>
+          <p class="field-hint" style="margin-top: 12px;">
+            Note: Uploaded PDFs are deleted immediately after text extraction. Server-side LLM API keys
+            (<code>GEMINI_API_KEY</code>, <code>GROQ_API_KEY</code>, or <code>OPENAI_API_KEY</code>) can be added to <code>divyam/.env</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="container footer-inner">
+      <span><strong>DIVYAM</strong> · An MCQ Generator App for PDF Documents &amp; YouTube Videos</span>
+      <span>Divyansh (25625) · Supervisor: Prof. Sandhya Soni · KNIT Sultanpur</span>
+    </div>
+  </footer>
+
+  <!-- Attempts Modal -->
+  <div id="attemptsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="attemptsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="attemptsModalTitle">Attempt History</h3>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="attemptsModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 2961 >>
+stream
+BT
+/F2 16 Tf
+1 0 0 1 54 780 Tm
+(Computer Networks Lecture Notes \(B.Tech IT\)) Tj
+/F1 10 Tf
+1 0 0 1 54 758 Tm
+(Prepared for DIVYAM MCQ Generator Demo - KNIT Sultanpur) Tj
+/F2 13 Tf
+1 0 0 1 54 735 Tm
+(Chapter 1: The OSI Reference Model) Tj
+/F1 10 Tf
+1 0 0 1 54 717 Tm
+(The Open Systems Interconnection \(OSI\) reference model divides network communications) Tj
+/F1 10 Tf
+1 0 0 1 54 703 Tm
+(into seven distinct conceptual layers defined by the International Organization for) Tj
+/F1 10 Tf
+1 0 0 1 54 689 Tm
+(Standardization \(ISO\).) Tj
+/F1 10 Tf
+1 0 0 1 54 670 Tm
+(Physical Layer: Transmits raw unstructured bit streams over physical transmission media) Tj
+/F1 10 Tf
+1 0 0 1 54 656 Tm
+(such as copper cabling, fiber optics, or radio frequency signals.) Tj
+/F1 10 Tf
+1 0 0 1 54 642 Tm
+(Data Link Layer: Manages node-to-node data transfer, error detection, flow control, and) Tj
+/F1 10 Tf
+1 0 0 1 54 628 Tm
+(Media Access Control \(MAC\) framing using Ethernet switches.) Tj
+/F1 10 Tf
+1 0 0 1 54 614 Tm
+(Network Layer: Handles host-to-host packet routing across heterogeneous networks using) Tj
+/F1 10 Tf
+1 0 0 1 54 600 Tm
+(logical Internet Protocol \(IP\) addressing and routing tables.) Tj
+/F1 10 Tf
+1 0 0 1 54 586 Tm
+(Transport Layer: Provides end-to-end communication between application processes using) Tj
+/F1 10 Tf
+1 0 0 1 54 572 Tm
+(Transmission Control Protocol \(TCP\) and User Datagram Protocol \(UDP\).) Tj
+/F1 10 Tf
+1 0 0 1 54 558 Tm
+(Session Layer: Establishes, manages, and terminates communication sessions and) Tj
+/F1 10 Tf
+1 0 0 1 54 544 Tm
+(synchronization checkpoints between software applications.) Tj
+/F1 10 Tf
+1 0 0 1 54 530 Tm
+(Presentation Layer: Performs data translation, character encoding, data compression, and) Tj
+/F1 10 Tf
+1 0 0 1 54 516 Tm
+(cryptographic encryption such as Transport Layer Security \(TLS\).) Tj
+/F1 10 Tf
+1 0 0 1 54 502 Tm
+(Application Layer: Interacts directly with end-user software applications through) Tj
+/F1 10 Tf
+1 0 0 1 54 488 Tm
+(protocols such as Hypertext Transfer Protocol \(HTTP\) and Domain Name System \(DNS\).) Tj
+/F2 13 Tf
+1 0 0 1 54 465 Tm
+(Chapter 2: Transport Protocols \(TCP vs UDP\)) Tj
+/F1 10 Tf
+1 0 0 1 54 447 Tm
+(TCP provides reliable, ordered delivery of data using sequence numbers,) Tj
+/F1 10 Tf
+1 0 0 1 54 433 Tm
+(acknowledgements, and automatic retransmission of lost segments.) Tj
+/F1 10 Tf
+1 0 0 1 54 419 Tm
+(TCP establishes a connection through a 3-way handshake sequence consisting of SYN,) Tj
+/F1 10 Tf
+1 0 0 1 54 405 Tm
+(SYN-ACK, and ACK control messages.) Tj
+/F1 10 Tf
+1 0 0 1 54 391 Tm
+(UDP provides connectionless, low-latency, best-effort datagram delivery without) Tj
+/F1 10 Tf
+1 0 0 1 54 377 Tm
+(connection setup, ordering guarantees, or acknowledgement packets.) Tj
+/F1 10 Tf
+1 0 0 1 54 363 Tm
+(Internet Control Message Protocol \(ICMP\) reports network delivery errors and supports) Tj
+/F1 10 Tf
+1 0 0 1 54 349 Tm
+(diagnostic utilities such as ping and traceroute.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2325 >>
+stream
+BT
+/F2 13 Tf
+1 0 0 1 54 780 Tm
+(Chapter 3: Domain Name System \(DNS\) and Web Protocols) Tj
+/F1 10 Tf
+1 0 0 1 54 762 Tm
+(DNS translates human-readable domain names such as example.com into numerical IP) Tj
+/F1 10 Tf
+1 0 0 1 54 748 Tm
+(addresses required for packet routing across the Internet.) Tj
+/F1 10 Tf
+1 0 0 1 54 734 Tm
+(DNS operates primarily over UDP on port 53 for standard name resolution lookups to) Tj
+/F1 10 Tf
+1 0 0 1 54 720 Tm
+(minimize round-trip latency.) Tj
+/F1 10 Tf
+1 0 0 1 54 706 Tm
+(DNS uses TCP on port 53 for zone transfers between authoritative servers or when) Tj
+/F1 10 Tf
+1 0 0 1 54 692 Tm
+(responses exceed 512 bytes.) Tj
+/F1 10 Tf
+1 0 0 1 54 678 Tm
+(Recursive DNS resolvers cache query responses according to the Time To Live \(TTL\) value) Tj
+/F1 10 Tf
+1 0 0 1 54 664 Tm
+(configured inside each resource record.) Tj
+/F2 13 Tf
+1 0 0 1 54 643 Tm
+(Chapter 4: HTTP, HTTPS, and Network Security) Tj
+/F1 10 Tf
+1 0 0 1 54 625 Tm
+(HTTP operates at the Application Layer over TCP on port 80 to transfer web pages,) Tj
+/F1 10 Tf
+1 0 0 1 54 611 Tm
+(images, and structured JSON payloads between browsers and web servers.) Tj
+/F1 10 Tf
+1 0 0 1 54 597 Tm
+(HTTPS secures HTTP traffic using TLS encryption over TCP on port 443 to guarantee) Tj
+/F1 10 Tf
+1 0 0 1 54 583 Tm
+(confidentiality, integrity, and server authentication.) Tj
+/F1 10 Tf
+1 0 0 1 54 569 Tm
+(Simple Mail Transfer Protocol \(SMTP\) handles outgoing electronic mail transmission) Tj
+/F1 10 Tf
+1 0 0 1 54 555 Tm
+(between mail transfer agents across the Internet.) Tj
+/F1 10 Tf
+1 0 0 1 54 541 Tm
+(Secure Shell \(SSH\) provides encrypted remote command-line administration over TCP on) Tj
+/F1 10 Tf
+1 0 0 1 54 527 Tm
+(port 22.) Tj
+/F1 10 Tf
+1 0 0 1 54 513 Tm
+(Address Resolution Protocol \(ARP\) resolves a known logical IP address into its) Tj
+/F1 10 Tf
+1 0 0 1 54 499 Tm
+(corresponding physical MAC address inside a local area network.) Tj
+/F1 10 Tf
+1 0 0 1 54 485 Tm
+(Border Gateway Protocol \(BGP\) exchanges routing reachability information between) Tj
+/F1 10 Tf
+1 0 0 1 54 471 Tm
+(autonomous systems on the global Internet.) Tj
+/F1 10 Tf
+1 0 0 1 54 457 Tm
+(Open Shortest Path First \(OSPF\) computes optimal internal routing paths inside an) Tj
+/F1 10 Tf
+1 0 0 1 54 443 Tm
+(enterprise network using Dijkstra shortest-path algorithms.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000003285 00000 n 
+0000003421 00000 n 
+0000005798 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+5934
+%%EOF

@@ -1,0 +1,11 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
+pydantic>=2.10.0
+httpx>=0.28.0
+python-dotenv>=1.0.0
+# PDF extraction (preferred per report Table 4; falls back to pypdf/pdfplumber automatically)
+pymupdf>=1.24.0
+pypdf>=5.0.0
+# YouTube transcript extraction (preferred per report Table 4; falls back to HTTP captions)
+youtube-transcript-api>=1.0.0
